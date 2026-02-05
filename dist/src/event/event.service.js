@@ -19,6 +19,7 @@ let EventService = class EventService {
         this.prisma = prisma;
     }
     async create(userId, dto) {
+        await this.ensureUserExists(userId);
         const { startDateTime, endDateTime } = dto;
         const now = new Date();
         if (endDateTime <= startDateTime) {
@@ -52,6 +53,7 @@ let EventService = class EventService {
         });
     }
     async findAllByUser(userId) {
+        await this.ensureUserExists(userId);
         return this.prisma.event.findMany({
             where: { userId },
             orderBy: {
@@ -78,6 +80,14 @@ let EventService = class EventService {
                 status: client_1.EventStatus.CANCELED
             }
         });
+    }
+    async ensureUserExists(userId) {
+        const user = await this.prisma.user.findUnique({
+            where: { id: userId }
+        });
+        if (!user) {
+            throw new common_1.NotFoundException('Usuário não encontrado');
+        }
     }
 };
 exports.EventService = EventService;

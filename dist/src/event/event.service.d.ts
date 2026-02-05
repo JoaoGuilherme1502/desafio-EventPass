@@ -36,4 +36,5 @@ export declare class EventService {
         createdAt: Date;
         updatedAt: Date;
     }>;
+    private ensureUserExists;
 }
